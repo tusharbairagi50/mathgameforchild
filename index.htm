@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bachho ka Math Game</title>
+    <style>
+        /* CSS: Design aur Colors */
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background-color: #ffefd5; /* Papaya Whip */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+            border: 5px solid #ff6f61;
+        }
+
+        h1 {
+            color: #ff6f61;
+            margin-bottom: 10px;
+        }
+
+        .score-board {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 20px;
+            background: #e0f7fa;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .question-box {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 1.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .message {
+            margin-top: 20px;
+            height: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .correct { color: green; }
+        .wrong { color: red; }
+
+        /* Restart Button */
+        #restart-btn {
+            display: none;
+            margin-top: 20px;
+            background-color: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Kids Math Game</h1>
+        
+        <div class="score-board">
+            Score: <span id="score">0</span>
+        </div>
+
+        <div class="question-box" id="question">
+            <!-- Question yahan aayega -->
+        </div>
+
+        <div class="options-grid" id="options">
+            <!-- Buttons yahan aayenge -->
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <button id="restart-btn" onclick="restartGame()">Play Again</button>
+    </div>
+
+    <script>
+        // JavaScript: Game Logic
+
+        let score = 0;
+        let correctAnswer = 0;
+
+        // Game shuru hone par chalega
+        window.onload = generateQuestion;
+
+        function generateQuestion() {
+            // 1 se 10 tak random number generate karein
+            let num1 = Math.floor(Math.random() * 10) + 1;
+            let num2 = Math.floor(Math.random() * 10) + 1;
+
+            // Hamesha addition hi rahega (Aap - / * bhi kar sakte hain)
+            correctAnswer = num1 + num2;
+
+            // Question display karein
+            document.getElementById('question').innerText = num1 + " + " + num2 + " = ?";
+
+            // Options generate karein (1 sahi, 3 galat)
+            let answers = new Set();
+            answers.add(correctAnswer);
+
+            while(answers.size < 4) {
+                // Galat jawapan generate karein (sahi ke aas-paas)
+                let wrongAnswer = Math.floor(Math.random() * 20) + 1;
+                answers.add(wrongAnswer);
+            }
+
+            // Array mein convert karein aur shuffle karein
+            let answersArray = Array.from(answers);
+            answersArray.sort(() => Math.random() - 0.5);
+
+            // Buttons create karein
+            let optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = ""; // Purane buttons hata dein
+
+            answersArray.forEach(ans => {
+                let btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.innerText = ans;
+                btn.onclick = () => checkAnswer(ans);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedAnswer) {
+            let msgDiv = document.getElementById('message');
+
+            if (selectedAnswer === correctAnswer) {
+                // Sahi answer
+                score++;
+                document.getElementById('score').innerText = score;
+                msgDiv.innerText = "Shabash! Sahi Jawab! (Correct)";
+                msgDiv.className = "message correct";
+                
+                // Thoda wait karein phir naya question
+                setTimeout(() => {
+                    msgDiv.innerText = "";
+                    generateQuestion();
+                }, 1000);
+            } else {
+                // Galat answer
+                msgDiv.innerText = "Try Again! (Galti ho gayi)";
+                msgDiv.className = "message wrong";
+            }
+        }
+
+        function restartGame() {
+            score = 0;
+            document.getElementById('score').innerText = score;
+            document.getElementById('restart-btn').style.display = 'none';
+            generateQuestion();
+        }
+    </script>
+
+</body>
+</html>
